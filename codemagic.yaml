@@ -1,0 +1,32 @@
+workflows:
+  android-release:
+    name: Android Release (APK)
+    max_build_duration: 60
+    environment:
+      flutter: stable   # 3.27+ — tiene flutter.compileSdkVersion que usan los plugins
+      java: 17
+    scripts:
+      - name: Configurar local.properties para Flutter SDK
+        script: |
+          echo "flutter.sdk=$FLUTTER_ROOT" > android/local.properties
+          echo "sdk.dir=$ANDROID_SDK_ROOT" >> android/local.properties
+
+      - name: Obtener dependencias de Flutter
+        script: flutter pub get
+
+      - name: Compilar APK de release
+        script: |
+          flutter build apk --release \
+            --build-name=5.0.0 \
+            --build-number=$(($(date +%s)))
+
+    artifacts:
+      - build/app/outputs/apk/release/app-release.apk
+
+    publishing:
+      email:
+        recipients:
+          - andryprestamos@email.com   # ← Cambia por tu correo
+        notify:
+          success: true
+          failure: true
